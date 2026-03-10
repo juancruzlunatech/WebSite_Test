@@ -49,28 +49,80 @@
         }
 
         button {
-            background-color: #667eea;
+            background: linear-gradient(135deg, #667eea, #764ba2);
             color: white;
             padding: 0.75rem 2rem;
             border: none;
-            border-radius: 4px;
+            border-radius: 6px;
             font-size: 1rem;
             font-weight: bold;
             cursor: pointer;
-            transition: background-color 0.3s ease;
+            transition: all 0.3s ease;
         }
 
         button:hover {
-            background-color: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    
+        .messages-list {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #eee;
+        }
+
+        .message-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .message-item .sender {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .message-item .timestamp {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 0.5rem;
         }
     </style>
 </head>
 <body>
     <nav class="navbar">
         <div class="nav-container">
-            <a href="index.html" class="logo">MyWebsite</a>
+            <a href="index.html" class="logo">✨ MyWebsite</a>
             <ul class="nav-menu">
                 <li><a href="index.html">Home</a></li>
+                <li><a href="api.html">API Data</a></li>
                 <li><a href="about.html">About</a></li>
                 <li><a href="contact.html" class="active">Contact</a></li>
             </ul>
@@ -79,10 +131,12 @@
 
     <main>
         <div class="contact-container">
-            <h1>Contact Us</h1>
-            <p style="margin-bottom: 2rem;">Have questions or want to get in touch? Fill out the form below.</p>
+            <h1>📧 Get In Touch</h1>
+            <p style="margin-bottom: 2rem;">Have questions? Send us a message and we'll save it locally.</p>
 
-            <form>
+            <div class="success-message" id="successMsg">✅ Message saved successfully!</div>
+
+            <form id="contactForm">
                 <div class="form-group">
                     <label for="name">Name</label>
                     <input type="text" id="name" name="name" required>
@@ -106,12 +160,9 @@
                 <button type="submit">Send Message</button>
             </form>
 
-            <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #ddd;">
-                <h3>Other Ways to Reach Us</h3>
-                <ul style="list-style: none;">
-                    <li><strong>Email:</strong> hello@mywebsite.com</li>
-                    <li><strong>GitHub:</strong> <a href="https://github.com" style="color: #667eea;">github.com/yourusername</a></li>
-                </ul>
+            <div id="messagesList" class="messages-list" style="display: none;">
+                <h2>📝 Saved Messages</h2>
+                <div id="messagesContainer"></div>
             </div>
         </div>
     </main>
@@ -120,4 +171,64 @@
         <p>&copy; 2026 My Website. All rights reserved. | <a href="https://github.com">GitHub</a></p>
     </footer>
 </body>
+
+    <script>
+        // Load messages on page load
+        function loadMessages() {
+            const messages = JSON.parse(localStorage.getItem('contactMessages')) || [];
+            const container = document.getElementById('messagesContainer');
+            const messagesList = document.getElementById('messagesList');
+
+            if (messages.length > 0) {
+                messagesList.style.display = 'block';
+                container.innerHTML = messages.map((msg, index) => `
+                    <div class="message-item">
+                        <div class="sender">${msg.name}</div>
+                        <div><strong>${msg.subject}</strong></div>
+                        <div>${msg.message}</div>
+                        <div class="timestamp">${msg.email} - ${msg.timestamp}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const subject = document.getElementById('subject').value;
+            const message = document.getElementById('message').value;
+
+            // Get existing messages
+            const messages = JSON.parse(localStorage.getItem('contactMessages')) || [];
+
+            // Add new message
+            messages.unshift({
+                name,
+                email,
+                subject,
+                message,
+                timestamp: new Date().toLocaleString()
+            });
+
+            // Save to localStorage
+            localStorage.setItem('contactMessages', JSON.stringify(messages));
+
+            // Show success message
+            const successMsg = document.getElementById('successMsg');
+            successMsg.classList.add('show');
+            setTimeout(() => successMsg.classList.remove('show'), 3000);
+
+            // Reset form
+            this.reset();
+
+            // Reload messages list
+            loadMessages();
+        });
+
+        // Load messages on page load
+        loadMessages();
+    </script>
 </html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Data Explorer - My Website</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .api-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .api-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .api-header h1 {
+            color: #2d3748;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .api-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .api-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .api-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+        }
+
+        .api-card h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .api-card p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .api-card button {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .api-card button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .api-card button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .api-content {
+            margin-top: 1.5rem;
+            padding: 1.2rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .api-content.visible {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .api-content h4 {
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .api-content p, .api-content pre {
+            color: #555;
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(102, 126, 234, 0.2);
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error {
+            color: #d32f2f;
+            font-weight: 500;
+        }
+
+        .success {
+            color: #388e3c;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5rem 2rem;
+            text-align: center;
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        @media (max-width: 768px) {
+            .api-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .api-header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">✨ MyWebsite</a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="api.html" class="active">API Data</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h2>🌐 API Data Explorer</h2>
+        <p>Fetch real-time data from public APIs with one click</p>
+    </section>
+
+    <div class="api-container">
+        <div class="api-header">
+            <h1>Explore Public APIs</h1>
+            <p>Click any button below to fetch live data from free public APIs</p>
+        </div>
+
+        <div class="api-grid">
+            <!-- Random Quote API -->
+            <div class="api-card">
+                <h3>💬 Random Quote</h3>
+                <p>Get inspired with a random quote from famous authors</p>
+                <button onclick="fetchQuote(this)">Get Random Quote</button>
+                <div class="api-content">
+                    <h4>Quote</h4>
+                    <p id="quoteContent"></p>
+                </div>
+            </div>
+
+            <!-- Random User API -->
+            <div class="api-card">
+                <h3>👤 Random Person</h3>
+                <p>Generate a random user profile with an avatar</p>
+                <button onclick="fetchRandomUser(this)">Get Random Person</button>
+                <div class="api-content">
+                    <h4>User Information</h4>
+                    <p id="userContent"></p>
+                </div>
+            </div>
+
+            <!-- Cat Fact API -->
+            <div class="api-card">
+                <h3>🐱 Cat Facts</h3>
+                <p>Learn interesting facts about cats</p>
+                <button onclick="fetchCatFact(this)">Get Cat Fact</button>
+                <div class="api-content">
+                    <h4>Fun Fact</h4>
+                    <p id="catContent"></p>
+                </div>
+            </div>
+
+            <!-- Pokemon API -->
+            <div class="api-card">
+                <h3>⚡ Random Pokemon</h3>
+                <p>Discover a random Pokémon with stats</p>
+                <button onclick="fetchPokemon(this)">Get Random Pokemon</button>
+                <div class="api-content">
+                    <h4>Pokémon Info</h4>
+                    <p id="pokemonContent"></p>
+                </div>
+            </div>
+
+            <!-- Advice Slip API -->
+            <div class="api-card">
+                <h3>💡 Random Advice</h3>
+                <p>Get random life advice and wisdom</p>
+                <button onclick="fetchAdvice(this)">Get Advice</button>
+                <div class="api-content">
+                    <h4>Advice</h4>
+                    <p id="adviceContent"></p>
+                </div>
+            </div>
+
+            <!-- University API -->
+            <div class="api-card">
+                <h3>🎓 Random University</h3>
+                <p>Discover a random university around the world</p>
+                <button onclick="fetchUniversity(this)">Get University</button>
+                <div class="api-content">
+                    <h4>University Details</h4>
+                    <p id="universityContent"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 My Website. All rights reserved. | <a href="https://github.com">GitHub</a></p>
+    </footer>
+
+    <script>
+        // Show loading state
+        function showLoading(button) {
+            const originalText = button.textContent;
+            button.disabled = true;
+            button.innerHTML = '<div class="spinner" style="margin: 0 auto;"></div>';
+            return originalText;
+        }
+
+        // Hide loading state
+        function hideLoading(button, text) {
+            button.textContent = text;
+            button.disabled = false;
+        }
+
+        // Toggle content visibility
+        function toggleContent(contentEl) {
+            contentEl.classList.toggle('visible');
+        }
+
+        // Fetch Random Quote
+        async function fetchQuote(button) {
+            const originalText = showLoading(button);
+            const contentEl = button.nextElementSibling;
+            
+            try {
+                const response = await fetch('https://api.quotable.io/random');
+                const data = await response.json();
+                document.getElementById('quoteContent').innerHTML = 
+                    `<strong>"${data.content}"</strong><br><em>— ${data.author}</em>`;
+                toggleContent(contentEl);
+            } catch (error) {
+                document.getElementById('quoteContent').className = 'error';
+                document.getElementById('quoteContent').textContent = 'Error fetching quote';
+                toggleContent(contentEl);
+            }
+            hideLoading(button, originalText);
+        }
+
+        // Fetch Random User
+        async function fetchRandomUser(button) {
+            const originalText = showLoading(button);
+            const contentEl = button.nextElementSibling;
+
+            try {
+                const response = await fetch('https://randomuser.me/api/');
+                const data = await response.json();
+                const user = data.results[0];
+                document.getElementById('userContent').innerHTML = `
+                    <img src="${user.picture.large}" style="width: 80px; height: 80px; border-radius: 50%; margin-bottom: 1rem;">
+                    <strong>${user.name.first} ${user.name.last}</strong><br>
+                    📧 ${user.email}<br>
+                    📍 ${user.location.city}, ${user.location.country}<br>
+                    📱 ${user.phone}
+                `;
+                toggleContent(contentEl);
+            } catch (error) {
+                document.getElementById('userContent').className = 'error';
+                document.getElementById('userContent').textContent = 'Error fetching user';
+                toggleContent(contentEl);
+            }
+            hideLoading(button, originalText);
+        }
+
+        // Fetch Cat Fact
+        async function fetchCatFact(button) {
+            const originalText = showLoading(button);
+            const contentEl = button.nextElementSibling;
+
+            try {
+                const response = await fetch('https://catfact.ninja/fact');
+                const data = await response.json();
+                document.getElementById('catContent').textContent = data.fact;
+                toggleContent(contentEl);
+            } catch (error) {
+                document.getElementById('catContent').className = 'error';
+                document.getElementById('catContent').textContent = 'Error fetching cat fact';
+                toggleContent(contentEl);
+            }
+            hideLoading(button, originalText);
+        }
+
+        // Fetch Random Pokemon
+        async function fetchPokemon(button) {
+            const originalText = showLoading(button);
+            const contentEl = button.nextElementSibling;
+
+            try {
+                const randomId = Math.floor(Math.random() * 898) + 1;
+                const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${randomId}`);
+                const data = await response.json();
+                const stats = data.stats.map(s => `${s.stat.name}: ${s.base_stat}`).join(' | ');
+                document.getElementById('pokemonContent').innerHTML = `
+                    <img src="${data.sprites.other['official-artwork'].front_default}" style="width: 120px; height: 120px; margin-bottom: 1rem;">
+                    <strong>${data.name.toUpperCase()}</strong><br>
+                    🎯 Type: ${data.types.map(t => t.type.name).join(', ')}<br>
+                    ⚡ ${stats}
+                `;
+                toggleContent(contentEl);
+            } catch (error) {
+                document.getElementById('pokemonContent').className = 'error';
+                document.getElementById('pokemonContent').textContent = 'Error fetching Pokémon';
+                toggleContent(contentEl);
+            }
+            hideLoading(button, originalText);
+        }
+
+        // Fetch Advice
+        async function fetchAdvice(button) {
+            const originalText = showLoading(button);
+            const contentEl = button.nextElementSibling;
+
+            try {
+                const response = await fetch('https://api.adviceslip.com/advice');
+                const data = await response.json();
+                document.getElementById('adviceContent').textContent = data.slip.advice;
+                toggleContent(contentEl);
+            } catch (error) {
+                document.getElementById('adviceContent').className = 'error';
+                document.getElementById('adviceContent').textContent = 'Error fetching advice';
+                toggleContent(contentEl);
+            }
+            hideLoading(button, originalText);
+        }
+
+        // Fetch University
+        async function fetchUniversity(button) {
+            const originalText = showLoading(button);
+            const contentEl = button.nextElementSibling;
+
+            try {
+                const response = await fetch('http://universities.hipolabs.com/search?limit=1');
+                const data = await response.json();
+                const uni = data[0];
+                document.getElementById('universityContent').innerHTML = `
+                    <strong>${uni.name}</strong><br>
+                    🌍 ${uni.country}<br>
+                    🔗 <a href="${uni.web_pages[0]}" target="_blank" style="color: #667eea;">Visit Website</a>
+                `;
+                toggleContent(contentEl);
+            } catch (error) {
+                document.getElementById('universityContent').className = 'error';
+                document.getElementById('universityContent').textContent = 'Error fetching university';
+                toggleContent(contentEl);
+            }
+            hideLoading(button, originalText);
+        }
+    </script>
+</body>
+</html>
